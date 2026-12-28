@@ -1,0 +1,109 @@
+version: "3"
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmd: task --list
+
+  build:
+    desc: Build all packages
+    cmd: go build ./...
+
+  test:
+    desc: Race-enabled test suite (fixtures only, no live network)
+    cmd: go test -race -count=1 ./...
+
+  test:short:
+    desc: Short test mode
+    cmd: go test -short -count=1 ./...
+
+  tidy:
+    desc: go mod tidy + verify
+    cmds:
+      - go mod tidy
+      - go mod verify
+
+  fmt:
+    desc: Format (goimports + gofmt)
+    cmds:
+      - goimports -w -local github.com/ralvarez-go/vefx .
+      - go fmt ./...
+
+  fmt:check:
+    desc: Non-mutating format check
+    cmds:
+      - test -z "$(goimports -l -local github.com/ralvarez-go/vefx .)"
+      - test -z "$(gofmt -l .)"
+
+  lint:
+    desc: golangci-lint
+    cmd: golangci-lint run ./...
+
+  lint:fix:
+    desc: golangci-lint with autofix
+    cmd: golangci-lint run --fix ./...
+
+  modernize:
+    desc: Apply Go toolchain modernization fixes
+    cmd: go fix ./...
+
+  align:check:
+    desc: Struct field alignment check
+    cmd: betteralign ./...
+
+  align:fix:
+    desc: Apply struct field alignment
+    cmd: betteralign -apply ./...
+
+  scan:
+    desc: Aggregate filesystem scans (vuln + secrets)
+    cmds:
+      - task: scan:fs
+      - task: scan:secrets
+
+  scan:fs:
+    desc: trivy filesystem vulnerability scan
+    cmd: trivy fs --scanners vuln .
+
+  scan:secrets:
+    desc: trivy secret scan
+    cmd: trivy fs --scanners secret .
+
+  scan:config:
+    desc: trivy IaC/config misconfiguration scan
+    cmd: trivy config .
+
+  scan:deps:
+    desc: osv-scanner sweep over every lockfile (needs network)
+    cmd: osv-scanner scan source -r .
+
+  scan:go:
+    desc: govulncheck reachable-vulnerability scan (needs network)
+    cmd: govulncheck ./...
+
+  deps:check:
+    desc: Resolve the module graph from an empty module cache
+    cmd: GOMODCACHE="$(mktemp -d)" go mod download
+
+  tag:
+    desc: "Validate semver, tag and push (usage: task tag -- v0.1.1)"
+    preconditions:
+      - sh: '[ -n "{{.CLI_ARGS}}" ]'
+        msg: "usage: task tag -- v0.1.1"
+      - sh: 'echo "{{.CLI_ARGS}}" | grep -qE "^v[0-9]+\.[0-9]+\.[0-9]+$"'
+        msg: "tag must be semver: vMAJOR.MINOR.PATCH"
+      - sh: "git diff --quiet && git diff --cached --quiet"
+        msg: "working tree not clean; commit or stash first"
+    cmds:
+      - git tag -a "{{.CLI_ARGS}}" -m "vefx {{.CLI_ARGS}}"
+      - git push origin "{{.CLI_ARGS}}"
+
+  check:
+    desc: Full non-mutating gate (fmt -> align -> lint -> test -> scan)
+    cmds:
+      - task: fmt:check
+      - task: align:check
+      - task: lint
+      - task: test
+      - task: scan

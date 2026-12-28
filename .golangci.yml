@@ -5,12 +5,14 @@ run:
 
 linters:
   # Default set (errcheck, govet, ineffassign, staticcheck, unused) plus a few
-  # that catch common Go mistakes without being noisy.
+  # that catch common Go mistakes without being noisy. modernize keeps the
+  # code on current Go idioms (paired with `task modernize` / go fix).
   enable:
     - errorlint
     - goconst
     - gocritic
     - misspell
+    - modernize
     - revive
     - unconvert
     - unparam

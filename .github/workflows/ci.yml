@@ -45,6 +45,9 @@ jobs:
           cache: true
 
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.16
+
+  scan:
+    uses: ./.github/workflows/scan.yml

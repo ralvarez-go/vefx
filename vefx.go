@@ -46,15 +46,16 @@ func (s Source) String() string {
 // Rate is a single exchange-rate observation: Value units of the Quote currency
 // per one unit of the Base currency.
 type Rate struct {
+	ObservedAt time.Time // Publication date (BCV) or fetch time (P2P).
 	Base       string    // ISO 4217 base currency, e.g. "USD".
 	Quote      string    // ISO 4217 quote currency, e.g. "VES".
 	Value      float64   // Amount of Quote per 1 Base.
 	Source     Source    // Where the rate came from.
-	ObservedAt time.Time // Publication date (BCV) or fetch time (P2P).
 }
 
 // Quote is an aggregated market price derived from many P2P advertisements.
 type Quote struct {
+	ObservedAt time.Time // Time the quote was fetched.
 	Base       string    // Crypto asset being priced, e.g. "USDT".
 	Quote      string    // Fiat currency, e.g. "VES".
 	TradeType  string    // Taker side that was queried ("BUY" or "SELL").
@@ -62,7 +63,6 @@ type Quote struct {
 	Lowest     float64   // Lowest advertisement price.
 	Highest    float64   // Highest advertisement price.
 	Ads        int       // Number of advertisements aggregated.
-	ObservedAt time.Time // Time the quote was fetched.
 }
 
 // Rate returns the representative (median) price as a [Rate], so a Quote can be

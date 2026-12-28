@@ -1,0 +1,8 @@
+# Agent ignore rules (curated per language; keeps manifests readable)
+
+# Go
+vendor/
+go.sum
+
+# Codegraph index (binary, regenerable via `codegraph index`)
+.codegraph/

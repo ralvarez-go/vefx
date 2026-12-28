@@ -1,0 +1,12 @@
+version: 2
+
+updates:
+  # vefx is stdlib-only (no module dependencies): only GitHub Actions need updates.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"

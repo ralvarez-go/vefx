@@ -19,6 +19,9 @@ go.work.sum
 .env
 .env.local
 
+# Codegraph index (binary, regenerable; kept out of the public repo)
+/.codegraph/
+
 # rsk-managed skill symlinks (machine-specific; restore with `rsk sync`).
 # The committed .rsk/ manifests + rsk.lock resolve the same versions anywhere.
 /.claude/skills/

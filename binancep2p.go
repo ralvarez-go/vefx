@@ -43,6 +43,8 @@ var p2pHTTPClient = &http.Client{
 // P2POptions controls a Binance P2P quote request. The zero value is valid and
 // prices USDT/VES on the "buy" side.
 type P2POptions struct {
+	// HTTPClient overrides the HTTP client used. Optional.
+	HTTPClient *http.Client
 	// Asset is the crypto asset to price, e.g. "USDT". Defaults to "USDT".
 	Asset string
 	// Fiat is the fiat currency to price in, e.g. "VES". Defaults to "VES".
@@ -52,12 +54,10 @@ type P2POptions struct {
 	// sell (advertisers buy). Binance labels the returned ads with the opposite
 	// side. Defaults to "BUY".
 	TradeType string
-	// Rows is the number of advertisements to aggregate (1-100). Defaults to 20.
-	Rows int
-	// HTTPClient overrides the HTTP client used. Optional.
-	HTTPClient *http.Client
 	// URL overrides the endpoint. Optional; defaults to [DefaultBinanceP2PURL].
 	URL string
+	// Rows is the number of advertisements to aggregate (1-100). Defaults to 20.
+	Rows int
 }
 
 // BinanceP2P fetches the current market price for an asset/fiat pair from the
@@ -156,9 +156,9 @@ func BinanceP2P(ctx context.Context, opts P2POptions) (Quote, error) {
 type p2pSearchResponse struct {
 	Code    string  `json:"code"`
 	Message string  `json:"message"`
-	Success bool    `json:"success"`
-	Total   int     `json:"total"`
 	Data    []p2pAd `json:"data"`
+	Total   int     `json:"total"`
+	Success bool    `json:"success"`
 }
 
 type p2pAd struct {
