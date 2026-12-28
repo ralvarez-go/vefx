@@ -1,0 +1,36 @@
+version = 1
+
+[[skills]]
+  name = "rsk-guide"
+  version = "0.7.0"
+  source = "registry"
+
+[[skills]]
+  name = "go-architect"
+  version = "1.26.0"
+  source = "registry"
+
+[[skills]]
+  name = "repo-tooling-architect"
+  version = "1.18.0"
+  source = "registry"
+
+[[skills]]
+  name = "test-designer"
+  version = "1.9.0"
+  source = "registry"
+
+[[skills]]
+  name = "commit-author"
+  version = "1.13.0"
+  source = "registry"
+
+[[skills]]
+  name = "comment-hygiene"
+  version = "0.4.3"
+  source = "registry"
+
+[[skills]]
+  name = "token-economy"
+  version = "1.2.0"
+  source = "registry"

@@ -1,0 +1,26 @@
+# Binaries and build output
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# Go workspace / tooling
+/vendor/
+go.work
+go.work.sum
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local env
+.env
+.env.local
+
+# rsk-managed skill symlinks (machine-specific; restore with `rsk sync`).
+# The committed .rsk/ manifests + rsk.lock resolve the same versions anywhere.
+/.claude/skills/
+/.opencode/skills/
+

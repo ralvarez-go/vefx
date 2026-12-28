@@ -1,0 +1,36 @@
+version: "2"
+
+run:
+  timeout: 2m
+
+linters:
+  # Default set (errcheck, govet, ineffassign, staticcheck, unused) plus a few
+  # that catch common Go mistakes without being noisy.
+  enable:
+    - errorlint
+    - goconst
+    - gocritic
+    - misspell
+    - revive
+    - unconvert
+    - unparam
+
+  settings:
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: error-return
+        - name: error-strings
+        - name: var-naming
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+
+  exclusions:
+    rules:
+      # Table-driven test fixtures keep long literal slices; goconst noise.
+      - path: _test\.go
+        linters:
+          - goconst

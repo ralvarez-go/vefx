@@ -1,0 +1,32 @@
+{
+  "code": "000000",
+  "message": null,
+  "success": true,
+  "total": 3,
+  "data": [
+    {
+      "adv": {
+        "price": "1099.000",
+        "asset": "USDT",
+        "fiatUnit": "VES",
+        "tradeType": "SELL"
+      }
+    },
+    {
+      "adv": {
+        "price": "1099.700",
+        "asset": "USDT",
+        "fiatUnit": "VES",
+        "tradeType": "SELL"
+      }
+    },
+    {
+      "adv": {
+        "price": "1099.989",
+        "asset": "USDT",
+        "fiatUnit": "VES",
+        "tradeType": "SELL"
+      }
+    }
+  ]
+}
