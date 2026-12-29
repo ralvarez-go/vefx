@@ -2,7 +2,7 @@
 
 # Pinned skills
 
-## go-architect v1.26.0
+## go-architect v1.26.1
 
 Go 1.27: enums, structs, interfaces, concurrency, errors, HTTP/DB, packages, lint, layout.
 
