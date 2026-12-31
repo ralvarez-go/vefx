@@ -80,44 +80,14 @@ func BinanceP2P(ctx context.Context, opts P2POptions) (Quote, error) {
 	}
 	url := orDefault(opts.URL, DefaultBinanceP2PURL)
 
-	payload, err := json.Marshal(map[string]any{
-		"asset":         asset,
-		"fiat":          fiat,
-		"tradeType":     tradeType,
-		"page":          1,
-		"rows":          rows,
-		"payTypes":      []string{},
-		"publisherType": nil,
+	out, err := fetchP2PSearch(ctx, client, url, p2pSearchRequest{
+		asset:     asset,
+		fiat:      fiat,
+		tradeType: tradeType,
+		rows:      rows,
 	})
 	if err != nil {
-		return Quote{}, fmt.Errorf("vefx: binance p2p: encode request: %w", err)
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(payload))
-	if err != nil {
-		return Quote{}, fmt.Errorf("vefx: binance p2p: build request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", p2pUserAgent)
-	req.Header.Set("Origin", "https://p2p.binance.com")
-	req.Header.Set("Referer", "https://p2p.binance.com/")
-
-	resp, err := client.Do(req)
-	if err != nil {
-		return Quote{}, fmt.Errorf("vefx: binance p2p: fetch: %w", err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		return Quote{}, fmt.Errorf("vefx: binance p2p: unexpected status %s", resp.Status)
-	}
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxP2PBody))
-	if err != nil {
-		return Quote{}, fmt.Errorf("vefx: binance p2p: read body: %w", err)
-	}
-
-	var out p2pSearchResponse
-	if err := json.Unmarshal(body, &out); err != nil {
-		return Quote{}, fmt.Errorf("vefx: binance p2p: decode response: %w", err)
+		return Quote{}, err
 	}
 	if len(out.Data) == 0 {
 		if out.Code != "" && out.Code != "000000" {
@@ -126,14 +96,7 @@ func BinanceP2P(ctx context.Context, opts P2POptions) (Quote, error) {
 		return Quote{}, fmt.Errorf("vefx: binance p2p: %w (no ads for %s/%s)", ErrNoRates, asset, fiat)
 	}
 
-	prices := make([]float64, 0, len(out.Data))
-	for _, ad := range out.Data {
-		price, err := strconv.ParseFloat(ad.Adv.Price, 64)
-		if err != nil || price <= 0 {
-			continue
-		}
-		prices = append(prices, price)
-	}
+	prices := p2pPrices(out.Data)
 	if len(prices) == 0 {
 		return Quote{}, fmt.Errorf("vefx: binance p2p: %w (no parsable prices)", ErrNoRates)
 	}
@@ -149,6 +112,73 @@ func BinanceP2P(ctx context.Context, opts P2POptions) (Quote, error) {
 		Ads:        len(prices),
 		ObservedAt: time.Now(),
 	}, nil
+}
+
+// p2pSearchRequest is the body of a Binance P2P advertisement search.
+type p2pSearchRequest struct {
+	asset     string
+	fiat      string
+	tradeType string
+	rows      int
+}
+
+// fetchP2PSearch posts a search request and decodes the response.
+func fetchP2PSearch(
+	ctx context.Context, client *http.Client, url string, in p2pSearchRequest,
+) (p2pSearchResponse, error) {
+	payload, err := json.Marshal(map[string]any{
+		"asset":         in.asset,
+		"fiat":          in.fiat,
+		"tradeType":     in.tradeType,
+		"page":          1,
+		"rows":          in.rows,
+		"payTypes":      []string{},
+		"publisherType": nil,
+	})
+	if err != nil {
+		return p2pSearchResponse{}, fmt.Errorf("vefx: binance p2p: encode request: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(payload))
+	if err != nil {
+		return p2pSearchResponse{}, fmt.Errorf("vefx: binance p2p: build request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", p2pUserAgent)
+	req.Header.Set("Origin", "https://p2p.binance.com")
+	req.Header.Set("Referer", "https://p2p.binance.com/")
+
+	resp, err := client.Do(req)
+	if err != nil {
+		return p2pSearchResponse{}, fmt.Errorf("vefx: binance p2p: fetch: %w", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return p2pSearchResponse{}, fmt.Errorf("vefx: binance p2p: unexpected status %s", resp.Status)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxP2PBody))
+	if err != nil {
+		return p2pSearchResponse{}, fmt.Errorf("vefx: binance p2p: read body: %w", err)
+	}
+
+	var out p2pSearchResponse
+	if err := json.Unmarshal(body, &out); err != nil {
+		return p2pSearchResponse{}, fmt.Errorf("vefx: binance p2p: decode response: %w", err)
+	}
+	return out, nil
+}
+
+// p2pPrices extracts the positive advertisement prices.
+func p2pPrices(ads []p2pAd) []float64 {
+	prices := make([]float64, 0, len(ads))
+	for _, ad := range ads {
+		price, err := strconv.ParseFloat(ad.Adv.Price, 64)
+		if err != nil || price <= 0 {
+			continue
+		}
+		prices = append(prices, price)
+	}
+	return prices
 }
 
 // p2pSearchResponse is the subset of the Binance bapi search response that is
