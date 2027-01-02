@@ -10,3 +10,9 @@ topics:
 Go layout audit 2027-01-01 (`go-architect` vanity-import convention): `vefx/go.mod` declares `github.com/ralvarez-go/vefx` and `go 1.27`, making it the only `ralvarez-go/*` library outside `go.ralva.dev/*`.
 
 Done when `go-vanity` serves `go.ralva.dev/vefx`, `go.mod` uses the vanity path and current Go patch pin, and consumers are updated.
+
+## Progress (2027-01-01)
+- Confirmed **zero external consumers** of `github.com/ralvarez-go/vefx` across all local repos.
+- Added `'vefx'` to `ralvarez-infra/go-vanity/src/modules.js` (`node --test`: **27/27 pass**).
+- Updated `vefx/go.mod` (`module go.ralva.dev/vefx`, `go 1.27.4`) and `vefx/README.md` (`go test -race`: **13/13 pass**, `golangci-lint`: **0 issues**).
+- Remaining: deploy `go-vanity` (`wrangler deploy`), push `vefx`, and cut the next tag so `go get go.ralva.dev/vefx` resolves live.

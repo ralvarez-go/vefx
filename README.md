@@ -14,7 +14,7 @@ between them:
 ## Install
 
 ```sh
-go get github.com/ralvarez-go/vefx
+go get go.ralva.dev/vefx
 ```
 
 ## Usage
@@ -26,7 +26,7 @@ import (
     "context"
     "fmt"
 
-    "github.com/ralvarez-go/vefx"
+    "go.ralva.dev/vefx"
 )
 
 func main() {
